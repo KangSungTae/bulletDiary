@@ -4,12 +4,13 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
 import { cardSurface } from '@/constants/layout';
-import { addDays, fromDateKey, todayKey } from '@/storage/date-key';
+import { addDays, fromDateKey, getWeekKeys, todayKey } from '@/storage/date-key';
 import type { DateKey, Habit } from '@/types/journal';
 import { countStreak } from '@/utils/streak';
 
 const WEEKS = 4;
 const DAYS = WEEKS * 7;
+const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 interface HabitGridProps {
   habit: Habit;
@@ -22,14 +23,16 @@ export default function HabitGrid({ habit, checkedDates, onToggle, onDelete }: H
   const today = todayKey();
   const accent = habit.color ?? colors.sage;
 
-  // 오늘이 마지막 칸이 되도록 최근 4주를 오래된 날짜부터 나열한다.
+  // 요일 헤더와 열이 맞도록 이번 주를 마지막 줄로 하는 월요일 시작 4주를 나열한다.
   const weeks = useMemo(() => {
-    const days = Array.from({ length: DAYS }, (_, i) => addDays(today, i - (DAYS - 1)));
+    const start = addDays(getWeekKeys(today)[0], -(WEEKS - 1) * 7);
+    const days = Array.from({ length: DAYS }, (_, i) => addDays(start, i));
     return Array.from({ length: WEEKS }, (_, w) => days.slice(w * 7, w * 7 + 7));
   }, [today]);
 
   const checked = useMemo(() => new Set(checkedDates), [checkedDates]);
-  const doneCount = weeks.flat().filter((d) => checked.has(d)).length;
+  const pastDays = weeks.flat().filter((d) => d <= today);
+  const doneCount = pastDays.filter((d) => checked.has(d)).length;
   const streak = useMemo(() => countStreak((d) => checked.has(d), today), [checked, today]);
 
   const confirmDelete = () =>
@@ -51,7 +54,7 @@ export default function HabitGrid({ habit, checkedDates, onToggle, onDelete }: H
           </View>
         )}
         <Text style={styles.count}>
-          {doneCount}/{DAYS}일
+          {doneCount}/{pastDays.length}일
         </Text>
         <Pressable accessibilityLabel="습관 삭제" hitSlop={8} onPress={confirmDelete}>
           <Feather name="trash-2" size={16} color={colors.textSecondary} />
@@ -59,20 +62,31 @@ export default function HabitGrid({ habit, checkedDates, onToggle, onDelete }: H
       </View>
 
       <View style={styles.grid}>
+        <View style={styles.row}>
+          {WEEKDAY_LETTERS.map((letter, i) => (
+            <Text key={i} style={styles.weekday}>
+              {letter}
+            </Text>
+          ))}
+        </View>
         {weeks.map((week) => (
           <View key={week[0]} style={styles.row}>
             {week.map((dateKey) => {
               const isChecked = checked.has(dateKey);
               const isToday = dateKey === today;
+              const isFuture = dateKey > today;
               return (
                 <Pressable
                   key={dateKey}
                   accessibilityLabel={`${dateKey} ${isChecked ? '달성' : '미달성'}`}
+                  accessibilityState={{ disabled: isFuture }}
+                  disabled={isFuture}
                   onPress={() => onToggle(habit.id, dateKey)}
                   style={[
                     styles.cell,
                     isChecked && { backgroundColor: accent, borderColor: accent },
                     isToday && styles.today,
+                    isFuture && styles.future,
                   ]}
                 >
                   <Text style={[styles.day, isChecked && styles.dayChecked]}>
@@ -143,6 +157,16 @@ const styles = StyleSheet.create({
   today: {
     borderWidth: 2,
     borderColor: colors.primary,
+  },
+  future: {
+    opacity: 0.35,
+  },
+  weekday: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 10,
+    color: colors.textSecondary,
+    opacity: 0.7,
   },
   day: {
     fontSize: 11,

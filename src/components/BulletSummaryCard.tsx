@@ -4,15 +4,17 @@ import StatsCard, { ProgressBar } from '@/components/StatsCard';
 import { colors } from '@/constants/colors';
 import type { BulletSummary } from '@/utils/stats-calculator';
 
+const WARM_TAUPE = '#A8927F';
+
 interface BulletSummaryCardProps {
   summary: BulletSummary;
 }
 
 export default function BulletSummaryCard({ summary }: BulletSummaryCardProps) {
   const items = [
-    { label: '전체 불릿', value: summary.total, mark: '•' },
-    { label: '완료', value: summary.done, mark: 'X' },
-    { label: '미루기', value: summary.migrated, mark: '>' },
+    { label: '전체 불릿', value: summary.total, mark: '•', markColor: colors.textPrimary },
+    { label: '완료', value: summary.done, mark: 'X', markColor: colors.sage },
+    { label: '미루기', value: summary.migrated, mark: '>', markColor: WARM_TAUPE },
   ];
 
   return (
@@ -22,7 +24,8 @@ export default function BulletSummaryCard({ summary }: BulletSummaryCardProps) {
           <View key={item.label} style={styles.cell}>
             <Text style={styles.value}>{item.value}</Text>
             <Text style={styles.label}>
-              {item.mark} {item.label}
+              <Text style={[styles.mark, { color: item.markColor }]}>{item.mark}</Text>{' '}
+              {item.label}
             </Text>
           </View>
         ))}
@@ -55,6 +58,9 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     color: colors.textSecondary,
+  },
+  mark: {
+    fontWeight: '700',
   },
   rateRow: {
     flexDirection: 'row',
