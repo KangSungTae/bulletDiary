@@ -28,16 +28,25 @@ export default function MoodStatsCard({ distribution }: MoodStatsCardProps) {
         <Text style={styles.empty}>이 달에 기록한 기분이 없어요.</Text>
       )}
 
-      {totalDays > 0 &&
-        [...MOOD_OPTIONS].reverse().map((option) => (
-          <View key={option.level} style={styles.row}>
-            <Image source={option.sticker} style={styles.sticker} resizeMode="contain" />
-            <View style={styles.bar}>
-              <ProgressBar value={(counts[option.level] / maxCount) * 100} color={option.color} />
+      {/* 기록이 없어도 다섯 스티커를 흐리게 보여 줘 카드가 비어 보이지 않게 한다. */}
+      <View style={styles.row}>
+        {MOOD_OPTIONS.map((option) => {
+          const count = counts[option.level];
+          return (
+            <View
+              key={option.level}
+              accessibilityLabel={`${option.label} ${count}일`}
+              style={[styles.column, count === 0 && styles.faded]}
+            >
+              <Image source={option.sticker} style={styles.sticker} resizeMode="contain" />
+              <Text style={[styles.count, count > 0 && styles.countActive]}>{count}일</Text>
+              <View style={styles.bar}>
+                <ProgressBar value={(count / maxCount) * 100} color={option.color} />
+              </View>
             </View>
-            <Text style={styles.count}>{counts[option.level]}일</Text>
-          </View>
-        ))}
+          );
+        })}
+      </View>
     </StatsCard>
   );
 }
@@ -65,21 +74,31 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  column: {
+    flex: 1,
     alignItems: 'center',
-    gap: 12,
+    gap: 6,
+  },
+  faded: {
+    opacity: 0.4,
   },
   sticker: {
-    width: 28,
-    height: 28,
+    width: 40,
+    height: 40,
   },
   bar: {
-    flex: 1,
+    alignSelf: 'stretch',
   },
   count: {
-    width: 32,
     fontSize: 12,
-    textAlign: 'right',
     color: colors.textSecondary,
+  },
+  countActive: {
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   empty: {
     fontSize: 13,
