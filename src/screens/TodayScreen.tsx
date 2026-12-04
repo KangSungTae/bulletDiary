@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -16,7 +16,7 @@ import EmptyState from '@/components/EmptyState';
 import MoodSelector from '@/components/MoodSelector';
 import StreakCard from '@/components/StreakCard';
 import { colors } from '@/constants/colors';
-import { AD_BANNER_SPACE, SPACING } from '@/constants/layout';
+import { SPACING } from '@/constants/layout';
 import {
   addEntry,
   cycleEntryStatus,
@@ -33,6 +33,10 @@ export default function TodayScreen() {
   const [entries, setEntries] = useState<BulletEntry[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [progress, setProgress] = useState<StreakProgress | null>(null);
+  const [moodVersion, setMoodVersion] = useState(0);
+  const bumpMoodVersion = useCallback(() => setMoodVersion((v) => v + 1), []);
+  // 할 일이나 기분이 바뀔 때마다 주간 달력의 기록 점을 다시 불러오게 하는 신호.
+  const recordToken = useMemo(() => ({ entries, moodVersion }), [entries, moodVersion]);
   const inputRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
@@ -82,9 +86,14 @@ export default function TodayScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
         style={styles.flex}
+        // 안드로이드는 adjustResize로 창 자체가 줄어들어, 여기서 패딩까지 주면 입력창이 두 번 밀려 올라간다.
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <DateHeader dateKey={dateKey} onChange={setDateKey} />
+        <DateHeader
+          dateKey={dateKey}
+          onChange={setDateKey}
+          refreshToken={recordToken}
+        />
 
         <FlatList
           style={styles.flex}
@@ -94,7 +103,7 @@ export default function TodayScreen() {
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={styles.mood}>
-              <MoodSelector dateKey={dateKey} />
+              <MoodSelector dateKey={dateKey} onChange={bumpMoodVersion} />
             </View>
           }
           renderItem={({ item }) => (
@@ -122,7 +131,7 @@ export default function TodayScreen() {
                 <StreakCard
                   streak={progress.streak}
                   week={progress.week}
-                  title="오늘의 할 일을 모두 마쳤어요!"
+                  title={'오늘의 할 일을\n모두 마쳤어요!'}
                   caption="할 일을 모두 끝낸 날이 이어지고 있어요."
                 />
               </View>
@@ -160,7 +169,8 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   footer: {
-    paddingTop: 12,
-    paddingBottom: AD_BANNER_SPACE,
+    paddingTop: 8,
+    paddingBottom: 10,
+    backgroundColor: colors.background,
   },
 });

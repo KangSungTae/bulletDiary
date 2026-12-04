@@ -9,9 +9,10 @@ import type { DateKey, MoodLevel } from '@/types/journal';
 
 interface MoodSelectorProps {
   dateKey: DateKey;
+  onChange?: (level: MoodLevel | null) => void;
 }
 
-export default function MoodSelector({ dateKey }: MoodSelectorProps) {
+export default function MoodSelector({ dateKey, onChange }: MoodSelectorProps) {
   const [level, setLevel] = useState<MoodLevel | null>(null);
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function MoodSelector({ dateKey }: MoodSelectorProps) {
     const value = next === level ? null : next;
     setLevel(value);
     await setMood(dateKey, value);
+    onChange?.(value);
   };
 
   return (

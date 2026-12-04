@@ -23,8 +23,13 @@ export default function StreakCard({ streak, title, caption, week }: StreakCardP
           <Text style={styles.unit}>day streak</Text>
         </View>
         <View style={styles.texts}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.caption}>{caption}</Text>
+          {/* 한글이 글자 단위로 끊기지 않고 어절 단위로 줄바꿈되도록 지정한다. */}
+          <Text style={styles.title} lineBreakStrategyIOS="hangul-word" textBreakStrategy="simple">
+            {title}
+          </Text>
+          <Text style={styles.caption} lineBreakStrategyIOS="hangul-word" textBreakStrategy="simple">
+            {caption}
+          </Text>
         </View>
       </View>
 
@@ -46,46 +51,47 @@ export default function StreakCard({ streak, title, caption, week }: StreakCardP
 const styles = StyleSheet.create({
   card: {
     ...cardSurface,
-    padding: 20,
+    paddingVertical: 20,
+    paddingHorizontal: 18,
     gap: 18,
   },
   top: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 18,
+    gap: 14,
   },
   circle: {
-    width: 92,
-    height: 92,
-    borderRadius: 46,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,
     ...cardShadow,
   },
   number: {
-    fontSize: 34,
-    lineHeight: 38,
+    fontSize: 30,
+    lineHeight: 34,
     fontWeight: '700',
     color: colors.primary,
   },
   unit: {
-    fontSize: 12,
+    fontSize: 11,
     color: colors.textSecondary,
   },
   texts: {
     flex: 1,
-    gap: 6,
+    gap: 4,
   },
   title: {
-    fontSize: 17,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   caption: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.textSecondary,
   },
   week: {

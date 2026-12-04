@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BulletInput from '@/components/BulletInput';
@@ -7,7 +7,7 @@ import EmptyState from '@/components/EmptyState';
 import HabitGrid from '@/components/HabitGrid';
 import StreakCard from '@/components/StreakCard';
 import { colors } from '@/constants/colors';
-import { AD_BANNER_SPACE, SPACING } from '@/constants/layout';
+import { SPACING } from '@/constants/layout';
 import { todayKey } from '@/storage/date-key';
 import {
   addHabit,
@@ -18,6 +18,8 @@ import {
 } from '@/storage/habit-storage';
 import type { DateKey, Habit, HabitChecks } from '@/types/journal';
 import { getHabitProgress } from '@/utils/streak';
+
+const HABIT_LIST_BOTTOM = 80;
 
 export default function HabitScreen() {
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -63,31 +65,20 @@ export default function HabitScreen() {
         placeholder="새 습관 (예: 물 2L 마시기, 독서 30분)"
       />
 
-      <FlatList
+      <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.list}
-        data={habits}
-        keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          habits.length > 0 && progress.streak > 0 ? (
-            <StreakCard
-              streak={progress.streak}
-              week={progress.week}
-              title="잘하고 있어요! 습관이 이어지고 있어요."
-              caption="하루에 습관을 하나 이상 지킨 날을 세어요."
-            />
-          ) : undefined
-        }
-        renderItem={({ item }) => (
-          <HabitGrid
-            habit={item}
-            checkedDates={checks[item.id] ?? []}
-            onToggle={handleToggle}
-            onDelete={handleDelete}
+      >
+        {habits.length > 0 && progress.streak > 0 && (
+          <StreakCard
+            streak={progress.streak}
+            week={progress.week}
+            title={'잘하고 있어요!\n습관이 이어지고 있어요.'}
+            caption={'하루에 습관을 하나 이상\n지킨 날을 세어요.'}
           />
         )}
-        ListEmptyComponent={
+        {habits.length === 0 ? (
           <EmptyState
             icon="sun"
             title="아직 습관이 없어요"
@@ -95,8 +86,18 @@ export default function HabitScreen() {
             actionLabel="습관 추가하기"
             onAction={() => inputRef.current?.focus()}
           />
-        }
-      />
+        ) : (
+          habits.map((habit) => (
+            <HabitGrid
+              key={habit.id}
+              habit={habit}
+              checkedDates={checks[habit.id] ?? []}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+            />
+          ))
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -127,7 +128,8 @@ const styles = StyleSheet.create({
   list: {
     paddingHorizontal: SPACING,
     paddingTop: 16,
-    paddingBottom: AD_BANNER_SPACE + 20,
+    // 하단 탭 바 위로 AdMob 배너가 들어갈 공간을 남긴다.
+    paddingBottom: HABIT_LIST_BOTTOM,
     gap: 14,
   },
 });

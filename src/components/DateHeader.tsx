@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
-import { cardShadow, SPACING } from '@/constants/layout';
+import { SPACING } from '@/constants/layout';
 import {
   addDays,
   formatMonthLabel,
@@ -10,19 +11,41 @@ import {
   getWeekKeys,
   todayKey,
 } from '@/storage/date-key';
+import { getRecordedDays } from '@/storage/record-days';
 import type { DateKey } from '@/types/journal';
 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEKEND_START = 5;
+
+const HEADER_BORDER = '#E8E4DC';
+const PILL_BG = '#F2ECE4';
+const WEEKEND_TEXT = '#C87A5B';
+const DOT_ON_SELECTED = '#FFF6EA';
 
 interface DateHeaderProps {
   dateKey: DateKey;
   onChange: (dateKey: DateKey) => void;
+  /** 값이 바뀌면 이번 주 기록 여부를 다시 불러온다. */
+  refreshToken?: unknown;
 }
 
-export default function DateHeader({ dateKey, onChange }: DateHeaderProps) {
+export default function DateHeader({ dateKey, onChange, refreshToken }: DateHeaderProps) {
   const today = todayKey();
   const isToday = dateKey === today;
-  const week = getWeekKeys(dateKey);
+  const week = useMemo(() => getWeekKeys(dateKey), [dateKey]);
+  const weekId = week[0];
+  const currentMonth = fromDateKey(dateKey).getMonth();
+  const [recorded, setRecorded] = useState<Set<DateKey>>(new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    getRecordedDays(getWeekKeys(weekId)).then((days) => {
+      if (!cancelled) setRecorded(days);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [weekId, refreshToken]);
 
   return (
     <View style={styles.container}>
@@ -38,11 +61,15 @@ export default function DateHeader({ dateKey, onChange }: DateHeaderProps) {
 
         <View style={styles.titleBox}>
           <Text style={styles.title}>{formatMonthLabel(dateKey)}</Text>
-          {!isToday && (
-            <Pressable onPress={() => onChange(today)} style={styles.todayButton}>
-              <Text style={styles.todayText}>오늘</Text>
-            </Pressable>
-          )}
+          <Pressable
+            accessibilityLabel="오늘로 이동"
+            disabled={isToday}
+            hitSlop={8}
+            onPress={() => onChange(today)}
+            style={[styles.todayButton, isToday && styles.todayButtonIdle]}
+          >
+            <Text style={styles.todayText}>오늘</Text>
+          </Pressable>
         </View>
 
         <Pressable
@@ -57,8 +84,12 @@ export default function DateHeader({ dateKey, onChange }: DateHeaderProps) {
 
       <View style={styles.strip}>
         {week.map((key, i) => {
+          const date = fromDateKey(key);
           const selected = key === dateKey;
           const isTodayKey = key === today;
+          const isWeekend = i >= WEEKEND_START;
+          const outsideMonth = date.getMonth() !== currentMonth;
+          const hasRecord = recorded.has(key);
           return (
             <Pressable
               key={key}
@@ -71,13 +102,30 @@ export default function DateHeader({ dateKey, onChange }: DateHeaderProps) {
                 selected && styles.daySelected,
               ]}
             >
-              <Text style={[styles.weekday, selected && styles.textSelected]}>
+              <Text
+                style={[
+                  styles.weekday,
+                  isWeekend && styles.weekend,
+                  selected && styles.textSelected,
+                ]}
+              >
                 {WEEKDAY_LETTERS[i]}
               </Text>
-              <Text style={[styles.dayNumber, selected && styles.textSelected]}>
-                {fromDateKey(key).getDate()}
+              <Text
+                style={[
+                  styles.dayNumber,
+                  outsideMonth && styles.outsideMonth,
+                  selected && styles.textSelected,
+                ]}
+              >
+                {date.getDate()}
               </Text>
-              <View style={[styles.dot, isTodayKey && !selected && styles.dotVisible]} />
+              <View
+                style={[
+                  styles.dot,
+                  hasRecord && (selected ? styles.dotOnSelected : styles.dotRecorded),
+                ]}
+              />
             </Pressable>
           );
         })}
@@ -95,7 +143,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
-    ...cardShadow,
+    borderBottomWidth: 1,
+    borderColor: HEADER_BORDER,
+    shadowColor: '#5B4636',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 4,
+    // 그림자가 아래 리스트 위로 드리워지도록 형제 뷰보다 위에 쌓는다.
+    zIndex: 1,
   },
   titleRow: {
     flexDirection: 'row',
@@ -120,7 +176,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 12,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: PILL_BG,
+  },
+  todayButtonIdle: {
+    opacity: 0.35,
   },
   todayText: {
     fontSize: 12,
@@ -149,15 +208,27 @@ const styles = StyleSheet.create({
   daySelected: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
+    transform: [{ scale: 1.03 }],
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    elevation: 5,
   },
   weekday: {
     fontSize: 11,
     color: colors.textSecondary,
   },
+  weekend: {
+    color: WEEKEND_TEXT,
+  },
   dayNumber: {
     fontSize: 16,
     fontWeight: '600',
     color: colors.textPrimary,
+  },
+  outsideMonth: {
+    opacity: 0.4,
   },
   textSelected: {
     color: colors.onPrimary,
@@ -168,7 +239,10 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     marginTop: 2,
   },
-  dotVisible: {
-    backgroundColor: colors.primary,
+  dotRecorded: {
+    backgroundColor: colors.sage,
+  },
+  dotOnSelected: {
+    backgroundColor: DOT_ON_SELECTED,
   },
 });
