@@ -1,3 +1,13 @@
+- [2026-12-05] 오늘 화면 날짜별 사진 1장 첨부: 기분 카드 아래 썸네일·추가/교체/삭제, 탭하면 전체 미리보기 (문서 폴더로 복사 저장)
+  (PhotoAttachment.tsx, TodayScreen.tsx, daily-storage.ts, journal.ts, package.json)
+- [2026-12-05] 해빗 스트릭 카드가 오늘 미체크 시 숨겨지던 버그 수정: 주차 달성·전체 기록이 있으면 표시
+  (HabitScreen.tsx)
+- [2026-12-05] 해빗 카드 그리드를 4주에서 선택 주차 1주(월~일) 한 줄로 축소, 부제 1주 기준 문구로 변경
+  (HabitGrid.tsx, HabitScreen.tsx)
+- [2026-12-05] 해빗 탭 주차별 이력: 주차 이동 바(이전/다음 주·N월 M주차 라벨·이번 주 복귀), 선택 주 기준 스트릭 요일 체크와 4주 그리드(선택 주 줄 강조) 연동
+  (WeekNavigator.tsx, HabitGrid.tsx, HabitScreen.tsx, date-key.ts)
+- [2026-12-05] 오늘 화면 키보드 가림 수정: KAV를 양 플랫폼 padding으로, 입력 포커스·키보드 표시 시 목록 끝으로 스크롤, 목록 드래그/버튼으로 키보드 내리기
+  (BulletInput.tsx, TodayScreen.tsx)
 - [2026-12-04] 해빗·통계 탭 개선: 해빗 상단 고정 + 스크롤 리스트, 스트릭 카드 문구 줄바꿈, 월요일 시작 그리드 요일 헤더, 흰 월 헤더, 불릿 기호 색, 가로형 무드 분포
   (HabitScreen.tsx, HabitGrid.tsx, StreakCard.tsx, MonthHeader.tsx, BulletSummaryCard.tsx, MoodStatsCard.tsx)
 - [2026-12-04] 주간 달력 업그레이드: '오늘' 복귀 알약 버튼, 선택 캡슐 그림자·scale 1.03, 주말 테라코타, 다른 달 날짜 흐림, 할 일/기분 기록 점, 하단 구분선·그림자
@@ -12,3 +22,11 @@
   (stats-calculator.ts, StatsScreen.tsx, MonthHeader.tsx, StatsCard.tsx, BulletSummaryCard.tsx, HabitStatsCard.tsx, MoodStatsCard.tsx)
 - [2026-12-04] 해빗 트래커(최근 4주 히트맵 + 원터치 토글)와 무드 트래커(5단계, 오늘 화면 DateHeader 아래) 구현
   (habit-storage.ts, mood.ts, HabitGrid.tsx, MoodSelector.tsx, BulletInput.tsx, HabitScreen.tsx, TodayScreen.tsx)
+- [2026-12-04] 웹 실행 오류 수정: react-native-web, react-dom, @expo/metro-runtime 설치로 `Unable to resolve "react-native-web"` 해결
+  (package.json, pnpm-lock.yaml)
+- [2026-12-04] 데일리 로그 UX 개선: 텍스트 탭 → 인라인 수정, 길게 누르기 → 삭제 확인, 미루기 복사본 추적(migratedCopyId, 되돌리면 미수정 복사본 삭제)
+  (BulletItem.tsx, TodayScreen.tsx, journal.ts)
+- [2026-12-04] 데일리 로그·하단 탭 네비게이션 구현: 불릿 기호 5단계 순환·내일로 미루기, 하단 할 일 입력창, Expo Router 하단 탭(오늘/해빗/통계), 해빗·통계 임시 화면, 진입점을 expo-router/entry로 변경
+  (TodayScreen.tsx, DateHeader.tsx, BulletItem.tsx, BulletInput.tsx, daily-storage.ts, date-key.ts, bullet.ts, _layout.tsx, HabitScreen.tsx, StatsScreen.tsx, PlaceholderScreen.tsx)
+- [2026-12-04] 초기 세팅: Expo(TypeScript) 프로젝트 구조(src/screens, components, types, storage, constants), 컬러 팔레트, 레이아웃 상수(여백, AdMob 배너 자리 60px)
+  (colors.ts, layout.ts)

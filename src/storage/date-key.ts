@@ -46,3 +46,16 @@ export function formatDateLabel(key: DateKey): string {
   const date = fromDateKey(key);
   return `${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]})`;
 }
+
+/** 주의 월요일 키로 'N월 M주차' 라벨을 만든다. */
+export function formatWeekLabel(monday: DateKey): string {
+  // 월을 걸친 주는 목요일이 속한 달의 주차로 본다 (ISO 주차와 같은 기준).
+  const thursday = fromDateKey(addDays(monday, 3));
+  return `${thursday.getMonth() + 1}월 ${Math.ceil(thursday.getDate() / 7)}주차`;
+}
+
+export function formatWeekRange(monday: DateKey): string {
+  const start = fromDateKey(monday);
+  const end = fromDateKey(addDays(monday, 6));
+  return `${start.getMonth() + 1}.${start.getDate()} – ${end.getMonth() + 1}.${end.getDate()}`;
+}
