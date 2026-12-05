@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -14,6 +15,7 @@ import BulletItem from '@/components/BulletItem';
 import DateHeader from '@/components/DateHeader';
 import EmptyState from '@/components/EmptyState';
 import MoodSelector from '@/components/MoodSelector';
+import PhotoAttachment from '@/components/PhotoAttachment';
 import StreakCard from '@/components/StreakCard';
 import { colors } from '@/constants/colors';
 import { SPACING } from '@/constants/layout';
@@ -38,6 +40,17 @@ export default function TodayScreen() {
   // 할 일이나 기분이 바뀔 때마다 주간 달력의 기록 점을 다시 불러오게 하는 신호.
   const recordToken = useMemo(() => ({ entries, moodVersion }), [entries, moodVersion]);
   const inputRef = useRef<TextInputInstance>(null);
+  const listRef = useRef<FlatList<BulletEntry>>(null);
+  const scrollToInput = useCallback(() => listRef.current?.scrollToEnd({ animated: true }), []);
+
+  useEffect(() => {
+    // 키보드가 다 올라와 목록 영역이 줄어든 뒤에 스크롤해야 마지막 항목이 입력창 바로 위에 온다.
+    // 항목 인라인 수정 중엔 그 항목이 보이도록 하단 입력창일 때만 스크롤한다.
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      if (inputRef.current?.isFocused()) scrollToInput();
+    });
+    return () => sub.remove();
+  }, [scrollToInput]);
 
   useEffect(() => {
     // 날짜를 빠르게 넘길 때 이전 날짜의 늦은 응답이 화면을 덮어쓰지 않도록 한다.
@@ -86,8 +99,9 @@ export default function TodayScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
         style={styles.flex}
-        // 안드로이드는 adjustResize로 창 자체가 줄어들어, 여기서 패딩까지 주면 입력창이 두 번 밀려 올라간다.
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Expo SDK 58 안드로이드는 edge-to-edge라 adjustResize로 창이 줄지 않으므로 양쪽 모두 패딩으로 밀어 올린다.
+        // 창이 실제로 줄어드는 기기에선 KAV가 계산하는 겹침이 0이 되어 이중으로 밀리지 않는다.
+        behavior="padding"
       >
         <DateHeader
           dateKey={dateKey}
@@ -96,15 +110,21 @@ export default function TodayScreen() {
         />
 
         <FlatList
+          ref={listRef}
           style={styles.flex}
           contentContainerStyle={styles.list}
           data={entries}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
+          // 목록을 끌어내리면 키보드가 따라 내려가 사용자가 가려진 영역을 직접 확인할 수 있다.
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           ListHeaderComponent={
-            <View style={styles.mood}>
-              <MoodSelector dateKey={dateKey} onChange={bumpMoodVersion} />
-            </View>
+            <>
+              <View style={styles.mood}>
+                <MoodSelector dateKey={dateKey} onChange={bumpMoodVersion} />
+              </View>
+              <PhotoAttachment dateKey={dateKey} />
+            </>
           }
           renderItem={({ item }) => (
             <BulletItem
@@ -140,7 +160,7 @@ export default function TodayScreen() {
         />
 
         <View style={styles.footer}>
-          <BulletInput onSubmit={handleAdd} inputRef={inputRef} />
+          <BulletInput onSubmit={handleAdd} inputRef={inputRef} onFocus={scrollToInput} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

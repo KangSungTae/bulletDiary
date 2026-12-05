@@ -1,12 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, File, Paths } from 'expo-file-system';
 
 import { BULLET_CYCLE, getNextStatus } from '@/constants/bullet';
 import { addDays } from '@/storage/date-key';
-import type { BulletEntry, BulletStatus, DateKey } from '@/types/journal';
+import type { BulletEntry, BulletStatus, DailyLog, DateKey } from '@/types/journal';
 
 const KEY_PREFIX = '@bujo/daily/';
+const PHOTO_KEY_PREFIX = '@bujo/photo/';
 
 const storageKey = (dateKey: DateKey): string => `${KEY_PREFIX}${dateKey}`;
+const photoKey = (dateKey: DateKey): string => `${PHOTO_KEY_PREFIX}${dateKey}`;
 
 function isBulletStatus(value: unknown): value is BulletStatus {
   return typeof value === 'string' && (BULLET_CYCLE as readonly string[]).includes(value);
@@ -121,4 +124,45 @@ export async function cycleEntryStatus(dateKey: DateKey, id: string): Promise<Bu
   );
   await saveEntries(dateKey, next);
   return next;
+}
+
+export async function getPhotoUri(dateKey: DateKey): Promise<DailyLog['photoUri']> {
+  const uri = await AsyncStorage.getItem(photoKey(dateKey));
+  return uri ?? undefined;
+}
+
+function deletePhotoFile(uri: string): void {
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // 파일이 이미 지워졌어도 기록 정리는 계속 진행한다.
+  }
+}
+
+/**
+ * 사진 선택기가 주는 URI는 OS가 비울 수 있는 캐시 경로라서
+ * 앱 문서 폴더로 복사한 경로를 저장하고, 교체·삭제 시 이전 파일을 정리한다.
+ */
+export async function setPhoto(
+  dateKey: DateKey,
+  sourceUri: string | null,
+): Promise<DailyLog['photoUri']> {
+  const previous = await getPhotoUri(dateKey);
+
+  let nextUri: string | undefined;
+  if (sourceUri) {
+    const dir = new Directory(Paths.document, 'photos');
+    dir.create({ idempotent: true, intermediates: true });
+    const ext = sourceUri.split('?')[0].split('.').pop() || 'jpg';
+    const dest = new File(dir, `${dateKey}-${Date.now().toString(36)}.${ext}`);
+    await new File(sourceUri).copy(dest);
+    nextUri = dest.uri;
+    await AsyncStorage.setItem(photoKey(dateKey), nextUri);
+  } else {
+    await AsyncStorage.removeItem(photoKey(dateKey));
+  }
+
+  if (previous) deletePhotoFile(previous);
+  return nextUri;
 }

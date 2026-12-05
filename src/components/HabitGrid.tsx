@@ -4,34 +4,38 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
 import { cardSurface } from '@/constants/layout';
-import { addDays, fromDateKey, getWeekKeys, todayKey } from '@/storage/date-key';
+import { addDays, fromDateKey, todayKey } from '@/storage/date-key';
 import type { DateKey, Habit } from '@/types/journal';
 import { countStreak } from '@/utils/streak';
 
-const WEEKS = 4;
-const DAYS = WEEKS * 7;
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 interface HabitGridProps {
   habit: Habit;
   checkedDates: DateKey[];
+  /** 선택한 주의 월요일: 이 주의 월~일 7일을 한 줄로 보여 준다. */
+  weekStart: DateKey;
   onToggle: (habitId: string, dateKey: DateKey) => void;
   onDelete: (habitId: string) => void;
 }
 
-export default function HabitGrid({ habit, checkedDates, onToggle, onDelete }: HabitGridProps) {
+export default function HabitGrid({
+  habit,
+  checkedDates,
+  weekStart,
+  onToggle,
+  onDelete,
+}: HabitGridProps) {
   const today = todayKey();
   const accent = habit.color ?? colors.sage;
 
-  // 요일 헤더와 열이 맞도록 이번 주를 마지막 줄로 하는 월요일 시작 4주를 나열한다.
-  const weeks = useMemo(() => {
-    const start = addDays(getWeekKeys(today)[0], -(WEEKS - 1) * 7);
-    const days = Array.from({ length: DAYS }, (_, i) => addDays(start, i));
-    return Array.from({ length: WEEKS }, (_, w) => days.slice(w * 7, w * 7 + 7));
-  }, [today]);
+  const week = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
+    [weekStart],
+  );
 
   const checked = useMemo(() => new Set(checkedDates), [checkedDates]);
-  const pastDays = weeks.flat().filter((d) => d <= today);
+  const pastDays = week.filter((d) => d <= today);
   const doneCount = pastDays.filter((d) => checked.has(d)).length;
   const streak = useMemo(() => countStreak((d) => checked.has(d), today), [checked, today]);
 
@@ -69,34 +73,32 @@ export default function HabitGrid({ habit, checkedDates, onToggle, onDelete }: H
             </Text>
           ))}
         </View>
-        {weeks.map((week) => (
-          <View key={week[0]} style={styles.row}>
-            {week.map((dateKey) => {
-              const isChecked = checked.has(dateKey);
-              const isToday = dateKey === today;
-              const isFuture = dateKey > today;
-              return (
-                <Pressable
-                  key={dateKey}
-                  accessibilityLabel={`${dateKey} ${isChecked ? '달성' : '미달성'}`}
-                  accessibilityState={{ disabled: isFuture }}
-                  disabled={isFuture}
-                  onPress={() => onToggle(habit.id, dateKey)}
-                  style={[
-                    styles.cell,
-                    isChecked && { backgroundColor: accent, borderColor: accent },
-                    isToday && styles.today,
-                    isFuture && styles.future,
-                  ]}
-                >
-                  <Text style={[styles.day, isChecked && styles.dayChecked]}>
-                    {fromDateKey(dateKey).getDate()}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ))}
+        <View style={styles.row}>
+          {week.map((dateKey) => {
+            const isChecked = checked.has(dateKey);
+            const isToday = dateKey === today;
+            const isFuture = dateKey > today;
+            return (
+              <Pressable
+                key={dateKey}
+                accessibilityLabel={`${dateKey} ${isChecked ? '달성' : '미달성'}`}
+                accessibilityState={{ disabled: isFuture }}
+                disabled={isFuture}
+                onPress={() => onToggle(habit.id, dateKey)}
+                style={[
+                  styles.cell,
+                  isChecked && { backgroundColor: accent, borderColor: accent },
+                  isToday && styles.today,
+                  isFuture && styles.future,
+                ]}
+              >
+                <Text style={[styles.day, isChecked && styles.dayChecked]}>
+                  {fromDateKey(dateKey).getDate()}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -138,11 +140,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   grid: {
-    gap: 6,
+    gap: 2,
   },
   row: {
     flexDirection: 'row',
     gap: 6,
+    paddingHorizontal: 4,
   },
   cell: {
     flex: 1,
