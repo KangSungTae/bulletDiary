@@ -1,3 +1,5 @@
+- [2026-12-05] Android APK 빌드 설정: EAS preview(APK)/production(AAB) 프로필, 패키지명·앱 이름 '불렛 다이어리'·EAS 프로젝트 연결
+  (eas.json, app.json)
 - [2026-12-05] '회고' 탭 추가(오늘/해빗/회고/통계): 대표사진·기분 월간 캘린더, 전체 기간 검색·사진/기분 필터, 날짜 탭 시 오늘 화면 해당 날짜로 이동
   (_layout.tsx, review.tsx, ReviewScreen.tsx, ReviewCalendar.tsx, ReviewSearchBar.tsx, ReviewDayItem.tsx, review-days.ts, review-filter.ts, daily-storage.ts, date-key.ts, TodayScreen.tsx)
 - [2026-12-05] 오늘 화면 날짜별 사진 1장 첨부: 기분 카드 아래 썸네일·추가/교체/삭제, 탭하면 전체 미리보기 (문서 폴더로 복사 저장)

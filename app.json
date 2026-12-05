@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Claude",
+    "name": "불렛 다이어리",
     "slug": "Claude",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +10,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.kangsungtae.bulletjournal",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,6 +25,17 @@
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5b0a9551-a65a-47c6-a665-a2757c305059"
+      }
+    },
+    "owner": "kst.dev.01"
   }
 }
