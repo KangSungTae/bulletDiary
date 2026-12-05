@@ -116,3 +116,26 @@ export async function setMood(dateKey: DateKey, level: MoodLevel | null): Promis
   await AsyncStorage.setItem(MOOD_KEY, JSON.stringify(moods));
   return level;
 }
+
+/* ---------- 백업 ---------- */
+
+export interface HabitBackup {
+  habits: Habit[];
+  checks: HabitChecks;
+  moods: Record<DateKey, MoodEntry>;
+}
+
+export async function getHabitBackup(): Promise<HabitBackup> {
+  const [habits, checks, moods] = await Promise.all([getHabits(), getHabitChecks(), getMoods()]);
+  return { habits, checks, moods };
+}
+
+/** 백업 복원: 습관·달성 기록·무드를 백업 내용으로 통째로 교체한다. 세부 항목은 읽을 때 다시 검증된다. */
+export async function replaceHabitBackup(data: HabitBackup): Promise<void> {
+  const habits = Array.isArray(data.habits) ? data.habits.filter(isHabit) : [];
+  await AsyncStorage.multiSet([
+    [HABITS_KEY, JSON.stringify(habits)],
+    [CHECKS_KEY, JSON.stringify(isRecord(data.checks) ? data.checks : {})],
+    [MOOD_KEY, JSON.stringify(isRecord(data.moods) ? data.moods : {})],
+  ]);
+}

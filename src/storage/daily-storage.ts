@@ -75,6 +75,40 @@ export async function getAllDailyRecords(): Promise<AllDailyRecords> {
   return result;
 }
 
+function photoFileExists(uri: string): boolean {
+  try {
+    return new File(uri).exists;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 백업 복원: 날짜별 불릿을 백업 내용으로 통째로 교체한다.
+ * 사진은 파일이 실제로 있는 경로만 연결하고(백업에서 풀어낸 파일 포함),
+ * 백업에 없는 날짜의 현재 사진은 지우지 않고 그대로 둔다.
+ */
+export async function replaceAllDailyRecords(records: AllDailyRecords): Promise<void> {
+  const oldKeys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(KEY_PREFIX));
+  await AsyncStorage.multiRemove(oldKeys);
+
+  const pairs: [string, string][] = [];
+  for (const [dateKey, entries] of Object.entries(records.entries)) {
+    const valid = Array.isArray(entries) ? entries.filter(isBulletEntry) : [];
+    if (valid.length > 0) pairs.push([storageKey(dateKey), JSON.stringify(valid)]);
+  }
+  const replacedFiles: string[] = [];
+  for (const [dateKey, uri] of Object.entries(records.photos)) {
+    if (typeof uri !== 'string' || !photoFileExists(uri)) continue;
+    const previous = await AsyncStorage.getItem(photoKey(dateKey));
+    if (previous && previous !== uri) replacedFiles.push(previous);
+    pairs.push([photoKey(dateKey), uri]);
+  }
+  if (pairs.length > 0) await AsyncStorage.multiSet(pairs);
+  // 새 경로를 저장한 뒤에 지워야 중간 실패 시에도 기존 사진이 남는다.
+  replacedFiles.forEach(deletePhotoFile);
+}
+
 async function saveEntries(dateKey: DateKey, entries: BulletEntry[]): Promise<void> {
   if (entries.length === 0) {
     await AsyncStorage.removeItem(storageKey(dateKey));

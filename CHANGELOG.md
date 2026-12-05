@@ -1,3 +1,7 @@
+- [2026-12-06] 백업에 사진 포함(v2): 가로 최대 1080px·JPEG 0.7 압축 base64 저장, 복원 시 문서 폴더에 파일로 풀어 경로 갱신, 유실·용량 초과 사진은 건너뜀
+  (backup-photos.ts, backup-storage.ts, daily-storage.ts, package.json)
+- [2026-12-05] 데이터 백업: 불릿·사진경로·습관·기분을 JSON 백업으로 파일 내보내기/불러오기, Google 로그인 후 Drive appDataFolder에 백업 1개 덮어쓰기·복원 (통계 탭 하단 카드)
+  (backup-storage.ts, google-drive.ts, BackupCard.tsx, StatsScreen.tsx, daily-storage.ts, habit-storage.ts, app.json, package.json)
 - [2026-12-05] Android APK 빌드 설정: EAS preview(APK)/production(AAB) 프로필, 패키지명·앱 이름 '불렛 다이어리'·EAS 프로젝트 연결
   (eas.json, app.json)
 - [2026-12-05] '회고' 탭 추가(오늘/해빗/회고/통계): 대표사진·기분 월간 캘린더, 전체 기간 검색·사진/기분 필터, 날짜 탭 시 오늘 화면 해당 날짜로 이동

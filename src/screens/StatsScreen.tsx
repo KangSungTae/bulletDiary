@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import BackupCard from '@/components/BackupCard';
 import BulletSummaryCard from '@/components/BulletSummaryCard';
 import HabitStatsCard from '@/components/HabitStatsCard';
 import MonthHeader from '@/components/MonthHeader';
@@ -19,6 +20,7 @@ import {
 export default function StatsScreen() {
   const [monthKey, setMonthKey] = useState<MonthKey>(currentMonthKey);
   const [stats, setStats] = useState<MonthlyStats | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // 다른 탭에서 기록을 바꾸고 돌아왔을 때도 최신 통계가 보이도록 포커스마다 다시 읽는다.
   useFocusEffect(
@@ -30,7 +32,7 @@ export default function StatsScreen() {
       return () => {
         cancelled = true;
       };
-    }, [monthKey]),
+    }, [monthKey, reloadKey]),
   );
 
   // 월을 넘기는 동안 이전 달 통계가 잠깐 보이지 않도록 일치하는 결과만 그린다.
@@ -54,6 +56,7 @@ export default function StatsScreen() {
             <MoodStatsCard distribution={current.moods} />
           </>
         )}
+        <BackupCard onRestored={() => setReloadKey((k) => k + 1)} />
       </ScrollView>
     </SafeAreaView>
   );
