@@ -38,8 +38,7 @@ function createEntry(date: DateKey, text: string, status: BulletStatus): BulletE
   return { id: createId(), date, text, status, createdAt: now, updatedAt: now };
 }
 
-export async function getEntries(dateKey: DateKey): Promise<BulletEntry[]> {
-  const raw = await AsyncStorage.getItem(storageKey(dateKey));
+function parseEntries(raw: string | null): BulletEntry[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -47,6 +46,33 @@ export async function getEntries(dateKey: DateKey): Promise<BulletEntry[]> {
   } catch {
     return [];
   }
+}
+
+export async function getEntries(dateKey: DateKey): Promise<BulletEntry[]> {
+  return parseEntries(await AsyncStorage.getItem(storageKey(dateKey)));
+}
+
+export interface AllDailyRecords {
+  entries: Record<DateKey, BulletEntry[]>;
+  photos: Record<DateKey, string>;
+}
+
+/** 회고 탭의 전체 기간 검색을 위해 저장된 모든 날짜의 불릿·사진을 한 번에 읽는다. */
+export async function getAllDailyRecords(): Promise<AllDailyRecords> {
+  const keys = (await AsyncStorage.getAllKeys()).filter(
+    (k) => k.startsWith(KEY_PREFIX) || k.startsWith(PHOTO_KEY_PREFIX),
+  );
+  const pairs = await AsyncStorage.multiGet(keys);
+  const result: AllDailyRecords = { entries: {}, photos: {} };
+  for (const [key, value] of pairs) {
+    if (key.startsWith(KEY_PREFIX)) {
+      const entries = parseEntries(value);
+      if (entries.length > 0) result.entries[key.slice(KEY_PREFIX.length)] = entries;
+    } else if (value) {
+      result.photos[key.slice(PHOTO_KEY_PREFIX.length)] = value;
+    }
+  }
+  return result;
 }
 
 async function saveEntries(dateKey: DateKey, entries: BulletEntry[]): Promise<void> {
