@@ -32,6 +32,7 @@ export default function RootLayout() {
       >
         <Tabs.Screen name="index" options={{ title: '오늘', tabBarIcon: tabIcon('edit-3') }} />
         <Tabs.Screen name="habit" options={{ title: '해빗', tabBarIcon: tabIcon('check-square') }} />
+        <Tabs.Screen name="review" options={{ title: '회고', tabBarIcon: tabIcon('book-open') }} />
         <Tabs.Screen name="stats" options={{ title: '통계', tabBarIcon: tabIcon('bar-chart-2') }} />
       </Tabs>
     </>

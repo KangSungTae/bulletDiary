@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -26,7 +27,7 @@ import {
   getEntries,
   updateEntry,
 } from '@/storage/daily-storage';
-import { todayKey } from '@/storage/date-key';
+import { isDateKey, todayKey } from '@/storage/date-key';
 import type { BulletEntry, DateKey } from '@/types/journal';
 import { getDailyProgress, isDayComplete, type StreakProgress } from '@/utils/streak';
 
@@ -42,6 +43,12 @@ export default function TodayScreen() {
   const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<BulletEntry>>(null);
   const scrollToInput = useCallback(() => listRef.current?.scrollToEnd({ animated: true }), []);
+  const params = useLocalSearchParams<{ date?: string; t?: string }>();
+
+  useEffect(() => {
+    // 회고 탭에서 날짜를 눌러 들어오면 그 날짜로 이동한다 (t는 같은 날짜 재선택 신호).
+    if (isDateKey(params.date)) setDateKey(params.date);
+  }, [params.date, params.t]);
 
   useEffect(() => {
     // 키보드가 다 올라와 목록 영역이 줄어든 뒤에 스크롤해야 마지막 항목이 입력창 바로 위에 온다.

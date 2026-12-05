@@ -14,6 +14,10 @@ export function fromDateKey(key: DateKey): Date {
   return new Date(y, m - 1, d);
 }
 
+export function isDateKey(value: unknown): value is DateKey {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
 export function todayKey(): DateKey {
   return toDateKey(new Date());
 }
