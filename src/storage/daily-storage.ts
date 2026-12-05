@@ -1,12 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, File, Paths } from 'expo-file-system';
 
 import { BULLET_CYCLE, getNextStatus } from '@/constants/bullet';
 import { addDays } from '@/storage/date-key';
-import type { BulletEntry, BulletStatus, DateKey } from '@/types/journal';
+import type { BulletEntry, BulletStatus, DailyLog, DateKey } from '@/types/journal';
 
 const KEY_PREFIX = '@bujo/daily/';
+const PHOTO_KEY_PREFIX = '@bujo/photo/';
 
 const storageKey = (dateKey: DateKey): string => `${KEY_PREFIX}${dateKey}`;
+const photoKey = (dateKey: DateKey): string => `${PHOTO_KEY_PREFIX}${dateKey}`;
 
 function isBulletStatus(value: unknown): value is BulletStatus {
   return typeof value === 'string' && (BULLET_CYCLE as readonly string[]).includes(value);
@@ -35,8 +38,7 @@ function createEntry(date: DateKey, text: string, status: BulletStatus): BulletE
   return { id: createId(), date, text, status, createdAt: now, updatedAt: now };
 }
 
-export async function getEntries(dateKey: DateKey): Promise<BulletEntry[]> {
-  const raw = await AsyncStorage.getItem(storageKey(dateKey));
+function parseEntries(raw: string | null): BulletEntry[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -44,6 +46,33 @@ export async function getEntries(dateKey: DateKey): Promise<BulletEntry[]> {
   } catch {
     return [];
   }
+}
+
+export async function getEntries(dateKey: DateKey): Promise<BulletEntry[]> {
+  return parseEntries(await AsyncStorage.getItem(storageKey(dateKey)));
+}
+
+export interface AllDailyRecords {
+  entries: Record<DateKey, BulletEntry[]>;
+  photos: Record<DateKey, string>;
+}
+
+/** 회고 탭의 전체 기간 검색을 위해 저장된 모든 날짜의 불릿·사진을 한 번에 읽는다. */
+export async function getAllDailyRecords(): Promise<AllDailyRecords> {
+  const keys = (await AsyncStorage.getAllKeys()).filter(
+    (k) => k.startsWith(KEY_PREFIX) || k.startsWith(PHOTO_KEY_PREFIX),
+  );
+  const pairs = await AsyncStorage.multiGet(keys);
+  const result: AllDailyRecords = { entries: {}, photos: {} };
+  for (const [key, value] of pairs) {
+    if (key.startsWith(KEY_PREFIX)) {
+      const entries = parseEntries(value);
+      if (entries.length > 0) result.entries[key.slice(KEY_PREFIX.length)] = entries;
+    } else if (value) {
+      result.photos[key.slice(PHOTO_KEY_PREFIX.length)] = value;
+    }
+  }
+  return result;
 }
 
 async function saveEntries(dateKey: DateKey, entries: BulletEntry[]): Promise<void> {
@@ -121,4 +150,45 @@ export async function cycleEntryStatus(dateKey: DateKey, id: string): Promise<Bu
   );
   await saveEntries(dateKey, next);
   return next;
+}
+
+export async function getPhotoUri(dateKey: DateKey): Promise<DailyLog['photoUri']> {
+  const uri = await AsyncStorage.getItem(photoKey(dateKey));
+  return uri ?? undefined;
+}
+
+function deletePhotoFile(uri: string): void {
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // 파일이 이미 지워졌어도 기록 정리는 계속 진행한다.
+  }
+}
+
+/**
+ * 사진 선택기가 주는 URI는 OS가 비울 수 있는 캐시 경로라서
+ * 앱 문서 폴더로 복사한 경로를 저장하고, 교체·삭제 시 이전 파일을 정리한다.
+ */
+export async function setPhoto(
+  dateKey: DateKey,
+  sourceUri: string | null,
+): Promise<DailyLog['photoUri']> {
+  const previous = await getPhotoUri(dateKey);
+
+  let nextUri: string | undefined;
+  if (sourceUri) {
+    const dir = new Directory(Paths.document, 'photos');
+    dir.create({ idempotent: true, intermediates: true });
+    const ext = sourceUri.split('?')[0].split('.').pop() || 'jpg';
+    const dest = new File(dir, `${dateKey}-${Date.now().toString(36)}.${ext}`);
+    await new File(sourceUri).copy(dest);
+    nextUri = dest.uri;
+    await AsyncStorage.setItem(photoKey(dateKey), nextUri);
+  } else {
+    await AsyncStorage.removeItem(photoKey(dateKey));
+  }
+
+  if (previous) deletePhotoFile(previous);
+  return nextUri;
 }

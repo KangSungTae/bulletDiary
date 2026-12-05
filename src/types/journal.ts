@@ -18,6 +18,8 @@ export interface BulletEntry {
 export interface DailyLog {
   date: DateKey;
   entries: BulletEntry[];
+  /** 그날 첨부한 사진 1장 (앱 문서 폴더로 복사된 로컬 파일 URI) */
+  photoUri?: string;
 }
 
 export interface Habit {
