@@ -4,8 +4,6 @@ import StatsCard, { ProgressBar } from '@/components/StatsCard';
 import { colors } from '@/constants/colors';
 import type { BulletSummary } from '@/utils/stats-calculator';
 
-const WARM_TAUPE = '#A8927F';
-
 interface BulletSummaryCardProps {
   summary: BulletSummary;
 }
@@ -13,8 +11,8 @@ interface BulletSummaryCardProps {
 export default function BulletSummaryCard({ summary }: BulletSummaryCardProps) {
   const items = [
     { label: '전체 불릿', value: summary.total, mark: '•', markColor: colors.textPrimary },
-    { label: '완료', value: summary.done, mark: 'X', markColor: colors.sage },
-    { label: '미루기', value: summary.migrated, mark: '>', markColor: WARM_TAUPE },
+    { label: '완료', value: summary.done, mark: 'X', markColor: colors.sageText },
+    { label: '미루기', value: summary.migrated, mark: '>', markColor: colors.taupeText },
   ];
 
   return (

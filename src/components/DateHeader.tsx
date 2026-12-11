@@ -6,6 +6,7 @@ import { colors } from '@/constants/colors';
 import { SPACING } from '@/constants/layout';
 import {
   addDays,
+  formatDateLabel,
   formatMonthLabel,
   fromDateKey,
   getWeekKeys,
@@ -19,7 +20,6 @@ const WEEKEND_START = 5;
 
 const HEADER_BORDER = '#E8E4DC';
 const PILL_BG = '#F2ECE4';
-const WEEKEND_TEXT = '#C87A5B';
 const DOT_ON_SELECTED = '#FFF6EA';
 
 interface DateHeaderProps {
@@ -93,7 +93,7 @@ export default function DateHeader({ dateKey, onChange, refreshToken }: DateHead
           return (
             <Pressable
               key={key}
-              accessibilityLabel={key}
+              accessibilityLabel={`${formatDateLabel(key)}${hasRecord ? ', 기록 있음' : ''}`}
               accessibilityState={{ selected }}
               onPress={() => onChange(key)}
               style={[
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   weekend: {
-    color: WEEKEND_TEXT,
+    color: colors.weekendText,
   },
   dayNumber: {
     fontSize: 16,
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   dotRecorded: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageText,
   },
   dotOnSelected: {
     backgroundColor: DOT_ON_SELECTED,

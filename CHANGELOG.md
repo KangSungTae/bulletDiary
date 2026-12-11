@@ -1,3 +1,9 @@
+- [2026-12-11] 접근성: 보조 텍스트 #8C8279→#6F665E(3.49→5.21:1), 글씨용 sageText·coralText·taupeText·weekendText 추가, 해빗 체크 아이콘 병행, 불릿·날짜·해빗·회고 셀 스크린리더 라벨. CLAUDE.md 디자인 시스템을 실제 팔레트로 갱신
+  (colors.ts, BulletItem.tsx, HabitGrid.tsx, StreakCard.tsx, BulletSummaryCard.tsx, DateHeader.tsx, ReviewCalendar.tsx, BackupCard.tsx, PhotoAttachment.tsx, CLAUDE.md)
+- [2026-12-11] 단기 개선 로드맵 TODO 정리·AdMob 보류
+  (TODO.md)
+- [2026-12-11] 역할별 서브에이전트 5종 등록: 기획·설계·개발·UI디자이너·QA테스터
+  (.claude/agents/planner.md, architect.md, developer.md, ui-designer.md, qa-tester.md)
 - [2026-12-06] 백업에 사진 포함(v2): 가로 최대 1080px·JPEG 0.7 압축 base64 저장, 복원 시 문서 폴더에 파일로 풀어 경로 갱신, 유실·용량 초과 사진은 건너뜀
   (backup-photos.ts, backup-storage.ts, daily-storage.ts, package.json)
 - [2026-12-05] 데이터 백업: 불릿·사진경로·습관·기분을 JSON 백업으로 파일 내보내기/불러오기, Google 로그인 후 Drive appDataFolder에 백업 1개 덮어쓰기·복원 (통계 탭 하단 카드)

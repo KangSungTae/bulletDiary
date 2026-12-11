@@ -80,7 +80,7 @@ export default function PhotoAttachment({ dateKey }: PhotoAttachmentProps) {
           hitSlop={8}
           style={styles.iconButton}
         >
-          <Feather name="trash-2" size={18} color={colors.coral} />
+          <Feather name="trash-2" size={18} color={colors.coralText} />
         </Pressable>
       )}
 

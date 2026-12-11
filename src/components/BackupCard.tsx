@@ -183,6 +183,6 @@ const styles = StyleSheet.create({
   signOut: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.coral,
+    color: colors.coralText,
   },
 });
