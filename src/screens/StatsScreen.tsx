@@ -8,6 +8,7 @@ import BulletSummaryCard from '@/components/BulletSummaryCard';
 import HabitStatsCard from '@/components/HabitStatsCard';
 import MonthHeader from '@/components/MonthHeader';
 import MoodStatsCard from '@/components/MoodStatsCard';
+import ReminderCard from '@/components/ReminderCard';
 import { colors } from '@/constants/colors';
 import { AD_BANNER_SPACE, SPACING } from '@/constants/layout';
 import {
@@ -56,6 +57,7 @@ export default function StatsScreen() {
             <MoodStatsCard distribution={current.moods} />
           </>
         )}
+        <ReminderCard />
         <BackupCard onRestored={() => setReloadKey((k) => k + 1)} />
       </ScrollView>
     </SafeAreaView>

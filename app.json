@@ -27,6 +27,13 @@
       "expo-router",
       "expo-document-picker",
       [
+        "expo-notifications",
+        {
+          "color": "#85583F",
+          "defaultChannel": "daily-reminder"
+        }
+      ],
+      [
         "@react-native-google-signin/google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.YOUR_IOS_CLIENT_ID"

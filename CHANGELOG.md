@@ -1,3 +1,5 @@
+- [2026-12-11] 매일 기록 리마인더: expo-notifications 추가, 통계 탭 알림 카드(켜기/끄기·시/분 설정·권한 거부 시 설정 열기), 14일치 날짜 알림 예약(문구 4종 순환, 오늘 기록 시 생략), 알림 탭 시 오늘 화면
+  (reminder.ts, reminder-settings.ts, reminder-scheduler.ts, ReminderCard.tsx, ReminderSync.tsx, StatsScreen.tsx, _layout.tsx, app.json, package.json)
 - [2026-12-11] 백업 강화: 백업 카드에 마지막 백업일·경과일 표시, 마지막 백업 14일 경과(또는 미백업+기록 7일) 시 앱 실행 때 안내(나중에=7일 유예), 복원 후 백업 시각 갱신
   (backup-status.ts, backup-storage.ts, BackupCard.tsx, LastBackupLine.tsx, BackupReminder.tsx, _layout.tsx)
 - [2026-12-11] 접근성: 보조 텍스트 #8C8279→#6F665E(3.49→5.21:1), 글씨용 sageText·coralText·taupeText·weekendText 추가, 해빗 체크 아이콘 병행, 불릿·날짜·해빗·회고 셀 스크린리더 라벨. CLAUDE.md 디자인 시스템을 실제 팔레트로 갱신

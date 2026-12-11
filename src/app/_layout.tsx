@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import type { ComponentProps } from 'react';
 
 import BackupReminder from '@/components/BackupReminder';
+import ReminderSync from '@/components/ReminderSync';
 import { colors } from '@/constants/colors';
 
 type FeatherName = ComponentProps<typeof Feather>['name'];
@@ -20,6 +21,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" />
       <BackupReminder />
+      <ReminderSync />
       <Tabs
         screenOptions={{
           headerShown: false,
