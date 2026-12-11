@@ -96,3 +96,9 @@ pnpm typecheck        # TypeScript 타입 검사 (tsc --noEmit)
 
 - `.env` 파일은 절대 커밋하지 말 것
 - Windows 환경에서는 스크립트 실행 시 PowerShell 대신 Git Bash 권장
+
+## 클라우드 세션 (claude.ai/code · 모바일 앱)
+
+- 세션 시작 시 `scripts/cloud-setup.sh`(SessionStart hook)가 `pnpm install`을 실행한다. 로컬에서는 `CLAUDE_CODE_REMOTE`가 없어 아무것도 하지 않는다.
+- 클라우드에는 에뮬레이터·실기기가 없다. 검증은 `pnpm typecheck`로 하고, `expo start`·EAS 빌드·스토어 제출은 실행하지 않는다.
+- 작업은 새 브랜치에서 하고 커밋·push 후 PR로 올린다. `main`·`dev`에 직접 push하지 않는다.
