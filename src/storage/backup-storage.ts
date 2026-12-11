@@ -8,6 +8,7 @@ import {
   type AllDailyRecords,
 } from '@/storage/daily-storage';
 import { packPhotos, unpackPhotos } from '@/storage/backup-photos';
+import { markBackedUp } from '@/storage/backup-status';
 import { toDateKey } from '@/storage/date-key';
 import { downloadDriveBackup, uploadDriveBackup } from '@/storage/google-drive';
 import { getHabitBackup, replaceHabitBackup, type HabitBackup } from '@/storage/habit-storage';
@@ -81,6 +82,7 @@ export async function restoreBackup(backup: JournalBackup): Promise<void> {
     photos: { ...backup.daily.photos, ...restoredPhotos },
   });
   await replaceHabitBackup(backup.habit);
+  await markBackedUp();
 }
 
 export function summarizeBackup(backup: JournalBackup): string {
@@ -109,6 +111,8 @@ export async function exportBackupFile(): Promise<void> {
     dialogTitle: '백업 파일 저장',
     UTI: 'public.json',
   });
+  // 공유 시트는 사용자가 저장했는지 알려 주지 않아, 시트를 연 것을 백업한 것으로 본다.
+  await markBackedUp(backup.exportedAt);
 }
 
 /** 사용자가 고른 백업 파일을 읽어 검증만 하고, 실제 복원은 확인 후 restoreBackup으로 한다. */
@@ -127,6 +131,7 @@ export async function pickBackupFile(): Promise<JournalBackup | null> {
 export async function uploadBackupToDrive(): Promise<JournalBackup> {
   const backup = await createBackup();
   await uploadDriveBackup(JSON.stringify(backup));
+  await markBackedUp(backup.exportedAt);
   return backup;
 }
 

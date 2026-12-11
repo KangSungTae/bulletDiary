@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
-import { useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import LastBackupLine from '@/components/LastBackupLine';
 import StatsCard from '@/components/StatsCard';
 import { colors } from '@/constants/colors';
 import {
@@ -13,6 +14,7 @@ import {
   uploadBackupToDrive,
   type JournalBackup,
 } from '@/storage/backup-storage';
+import { getLastBackupAt } from '@/storage/backup-status';
 import { DriveCancelledError, getSignedInEmail, signOutGoogle } from '@/storage/google-drive';
 
 interface BackupCardProps {
@@ -25,6 +27,13 @@ type IconName = ComponentProps<typeof Feather>['name'];
 export default function BackupCard({ onRestored }: BackupCardProps) {
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState<string | null>(getSignedInEmail);
+  const [lastAt, setLastAt] = useState<number | null>(null);
+
+  const refreshLastAt = useCallback(() => {
+    getLastBackupAt().then(setLastAt);
+  }, []);
+
+  useEffect(refreshLastAt, [refreshLastAt]);
 
   const run = async (task: () => Promise<void>) => {
     if (busy) return;
@@ -37,6 +46,7 @@ export default function BackupCard({ onRestored }: BackupCardProps) {
       }
     } finally {
       setEmail(getSignedInEmail());
+      refreshLastAt();
       setBusy(false);
     }
   };
@@ -68,6 +78,7 @@ export default function BackupCard({ onRestored }: BackupCardProps) {
 
   return (
     <StatsCard title="데이터 백업" caption={busy ? '처리 중…' : undefined}>
+      <LastBackupLine lastAt={lastAt} />
       <Text style={styles.section}>로컬 파일</Text>
       <View style={styles.row}>
         <ActionButton icon="upload" label="파일로 내보내기" disabled={busy} onPress={() => run(exportBackupFile)} />
