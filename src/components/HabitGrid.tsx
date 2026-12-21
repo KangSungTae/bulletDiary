@@ -4,7 +4,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
 import { cardSurface } from '@/constants/layout';
-import { addDays, fromDateKey, todayKey } from '@/storage/date-key';
+import { addDays, formatDateLabel, fromDateKey, todayKey } from '@/storage/date-key';
 import type { DateKey, Habit } from '@/types/journal';
 import { countStreak } from '@/utils/streak';
 
@@ -53,7 +53,7 @@ export default function HabitGrid({
         </Text>
         {streak > 0 && (
           <View style={styles.streakBadge}>
-            <Feather name="zap" size={12} color={colors.sage} />
+            <Feather name="zap" size={12} color={colors.sageText} />
             <Text style={styles.streakText}>{streak}일 연속</Text>
           </View>
         )}
@@ -81,8 +81,9 @@ export default function HabitGrid({
             return (
               <Pressable
                 key={dateKey}
-                accessibilityLabel={`${dateKey} ${isChecked ? '달성' : '미달성'}`}
-                accessibilityState={{ disabled: isFuture }}
+                accessibilityRole="checkbox"
+                accessibilityLabel={`${habit.name} ${formatDateLabel(dateKey)}`}
+                accessibilityState={{ checked: isChecked, disabled: isFuture }}
                 disabled={isFuture}
                 onPress={() => onToggle(habit.id, dateKey)}
                 style={[
@@ -95,6 +96,8 @@ export default function HabitGrid({
                 <Text style={[styles.day, isChecked && styles.dayChecked]}>
                   {fromDateKey(dateKey).getDate()}
                 </Text>
+                {/* 색만으로 달성 여부를 구분하지 않도록 체크 표시를 함께 보여 준다. */}
+                {isChecked && <Feather name="check" size={10} color={colors.textPrimary} />}
               </Pressable>
             );
           })}
@@ -122,7 +125,7 @@ const styles = StyleSheet.create({
   streakText: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.sage,
+    color: colors.sageText,
   },
   header: {
     flexDirection: 'row',
@@ -176,7 +179,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   dayChecked: {
-    color: colors.onPrimary,
+    color: colors.textPrimary,
     fontWeight: '600',
   },
 });

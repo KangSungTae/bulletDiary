@@ -1,3 +1,19 @@
+- [2026-12-11] 매일 기록 리마인더: expo-notifications 추가, 통계 탭 알림 카드(켜기/끄기·시/분 설정·권한 거부 시 설정 열기), 14일치 날짜 알림 예약(문구 4종 순환, 오늘 기록 시 생략), 알림 탭 시 오늘 화면
+  (reminder.ts, reminder-settings.ts, reminder-scheduler.ts, ReminderCard.tsx, ReminderSync.tsx, StatsScreen.tsx, _layout.tsx, app.json, package.json)
+- [2026-12-11] 백업 강화: 백업 카드에 마지막 백업일·경과일 표시, 마지막 백업 14일 경과(또는 미백업+기록 7일) 시 앱 실행 때 안내(나중에=7일 유예), 복원 후 백업 시각 갱신
+  (backup-status.ts, backup-storage.ts, BackupCard.tsx, LastBackupLine.tsx, BackupReminder.tsx, _layout.tsx)
+- [2026-12-11] 접근성: 보조 텍스트 #8C8279→#6F665E(3.49→5.21:1), 글씨용 sageText·coralText·taupeText·weekendText 추가, 해빗 체크 아이콘 병행, 불릿·날짜·해빗·회고 셀 스크린리더 라벨. CLAUDE.md 디자인 시스템을 실제 팔레트로 갱신
+  (colors.ts, BulletItem.tsx, HabitGrid.tsx, StreakCard.tsx, BulletSummaryCard.tsx, DateHeader.tsx, ReviewCalendar.tsx, BackupCard.tsx, PhotoAttachment.tsx, CLAUDE.md)
+- [2026-12-11] 단기 개선 로드맵 TODO 정리·AdMob 보류
+  (TODO.md)
+- [2026-12-11] 역할별 서브에이전트 5종 등록: 기획·설계·개발·UI디자이너·QA테스터
+  (.claude/agents/planner.md, architect.md, developer.md, ui-designer.md, qa-tester.md)
+- [2026-12-06] 백업에 사진 포함(v2): 가로 최대 1080px·JPEG 0.7 압축 base64 저장, 복원 시 문서 폴더에 파일로 풀어 경로 갱신, 유실·용량 초과 사진은 건너뜀
+  (backup-photos.ts, backup-storage.ts, daily-storage.ts, package.json)
+- [2026-12-05] 데이터 백업: 불릿·사진경로·습관·기분을 JSON 백업으로 파일 내보내기/불러오기, Google 로그인 후 Drive appDataFolder에 백업 1개 덮어쓰기·복원 (통계 탭 하단 카드)
+  (backup-storage.ts, google-drive.ts, BackupCard.tsx, StatsScreen.tsx, daily-storage.ts, habit-storage.ts, app.json, package.json)
+- [2026-12-05] Android APK 빌드 설정: EAS preview(APK)/production(AAB) 프로필, 패키지명·앱 이름 '불렛 다이어리'·EAS 프로젝트 연결
+  (eas.json, app.json)
 - [2026-12-05] '회고' 탭 추가(오늘/해빗/회고/통계): 대표사진·기분 월간 캘린더, 전체 기간 검색·사진/기분 필터, 날짜 탭 시 오늘 화면 해당 날짜로 이동
   (_layout.tsx, review.tsx, ReviewScreen.tsx, ReviewCalendar.tsx, ReviewSearchBar.tsx, ReviewDayItem.tsx, review-days.ts, review-filter.ts, daily-storage.ts, date-key.ts, TodayScreen.tsx)
 - [2026-12-05] 오늘 화면 날짜별 사진 1장 첨부: 기분 카드 아래 썸네일·추가/교체/삭제, 탭하면 전체 미리보기 (문서 폴더로 복사 저장)

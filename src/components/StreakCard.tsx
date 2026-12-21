@@ -5,6 +5,7 @@ import { colors } from '@/constants/colors';
 import { cardShadow, cardSurface } from '@/constants/layout';
 
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEKDAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
 
 interface StreakCardProps {
   streak: number;
@@ -35,7 +36,12 @@ export default function StreakCard({ streak, title, caption, week }: StreakCardP
 
       <View style={styles.week}>
         {WEEKDAY_LETTERS.map((letter, i) => (
-          <View key={i} style={[styles.dayCircle, week[i] && styles.dayDone]}>
+          <View
+            key={i}
+            accessible
+            accessibilityLabel={`${WEEKDAY_NAMES[i]}요일 ${week[i] ? '달성' : '미달성'}`}
+            style={[styles.dayCircle, week[i] && styles.dayDone]}
+          >
             {week[i] ? (
               <Feather name="check" size={14} color={colors.onPrimary} />
             ) : (
@@ -107,7 +113,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   dayDone: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageText,
   },
   dayLetter: {
     fontSize: 12,

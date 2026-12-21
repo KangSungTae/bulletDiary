@@ -17,12 +17,21 @@
 
 ## 디자인 시스템 (감성 종이 다이어리 컨셉)
 
-- 배경색(Background): 따뜻한 종이 베이지 (`#FAF8F5`)
-- 카드/입력창 배경(Surface): 은은한 웜 화이트 (`#FFFFFF`) + 얇은 테두리 (`#E8E4DC`)
-- 기본 텍스트(Primary Text): 차분한 다크 차콜 (`#2C2C2C`)
-- 보조 텍스트(Secondary Text): 웜 그레이 (`#7A756D`)
-- 포인트 컬러(Accent): 세이지 그린 (`#6B8E78`) 또는 테라코타 (`#C87A5B`)
+실제 값은 `src/constants/colors.ts`가 기준이며, 색은 반드시 이 상수로만 사용한다(하드코딩 금지).
+
+- 배경(Background): 따뜻한 크림 (`#F9F6F0`)
+- 카드/입력창(Surface): 화이트 (`#FFFFFF`) + 얇은 테두리 (`#EDE7DD`)
+- 기본 텍스트(Primary Text): 다크 코코아 (`#2E2620`)
+- 보조 텍스트(Secondary Text): 웜 그레이 (`#6F665E`)
+- 메인 포인트(Primary): 코코아 브라운 (`#85583F`), 연한 배경 `#F1E8DE`
+- 보조 포인트: 세이지 (`#84A57B` / 연한 배경 `#EAF1E7`), 코랄 (`#E07A7A` / 연한 배경 `#FBE9E9`)
+- 글씨·아이콘용 진한 포인트: `sageText #4E7548`, `coralText #B04A4A`, `taupeText #7A6351`, `weekendText #A35537`
 - 여백과 타이포그래피: 넉넉한 여백(Padding 20px), 가독성 높은 줄간격, 미니멀한 아날로그 다이어리 감성
+
+**접근성 규칙**
+- 글씨는 배경 대비 4.5:1 이상(WCAG AA). 세이지·코랄 원색은 면/채우기에만 쓰고, 글씨·아이콘에는 `*Text` 색을 쓴다.
+- 상태(완료·기분·습관 달성)는 색만으로 구분하지 않고 기호·아이콘·라벨을 함께 쓴다.
+- 탭 가능한 요소에는 `accessibilityLabel`(필요 시 `accessibilityRole`·`accessibilityState`)을 단다.
 
 ## 핵심 기능 명세
 
@@ -87,3 +96,9 @@ pnpm typecheck        # TypeScript 타입 검사 (tsc --noEmit)
 
 - `.env` 파일은 절대 커밋하지 말 것
 - Windows 환경에서는 스크립트 실행 시 PowerShell 대신 Git Bash 권장
+
+## 클라우드 세션 (claude.ai/code · 모바일 앱)
+
+- 세션 시작 시 `scripts/cloud-setup.sh`(SessionStart hook)가 `pnpm install`을 실행한다. 로컬에서는 `CLAUDE_CODE_REMOTE`가 없어 아무것도 하지 않는다.
+- 클라우드에는 에뮬레이터·실기기가 없다. 검증은 `pnpm typecheck`로 하고, `expo start`·EAS 빌드·스토어 제출은 실행하지 않는다.
+- 작업은 새 브랜치에서 하고 커밋·push 후 PR로 올린다. `main`·`dev`에 직접 push하지 않는다.

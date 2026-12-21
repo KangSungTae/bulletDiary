@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import SwipeableRow from '@/components/SwipeableRow';
-import { BULLET_HINT, BULLET_LABEL, BULLET_SYMBOL } from '@/constants/bullet';
+import { BULLET_HINT, BULLET_LABEL, BULLET_SYMBOL, getNextStatus } from '@/constants/bullet';
 import { colors } from '@/constants/colors';
 import { cardSurface } from '@/constants/layout';
 import { formatTime } from '@/storage/date-key';
@@ -20,9 +20,9 @@ interface BulletItemProps {
 
 const SYMBOL_STYLE: Record<BulletStatus, { color: string; background: string }> = {
   todo: { color: colors.primary, background: colors.primarySoft },
-  done: { color: colors.sage, background: colors.sageSoft },
-  migrated: { color: colors.sage, background: colors.sageSoft },
-  important: { color: colors.coral, background: colors.coralSoft },
+  done: { color: colors.sageText, background: colors.sageSoft },
+  migrated: { color: colors.sageText, background: colors.sageSoft },
+  important: { color: colors.coralText, background: colors.coralSoft },
   note: { color: colors.textSecondary, background: colors.background },
 };
 
@@ -97,7 +97,9 @@ export default function BulletItem({
           disabled={isEditing}
         >
           <Pressable
-            accessibilityLabel={`상태: ${BULLET_LABEL[entry.status]}`}
+            accessibilityRole="button"
+            accessibilityLabel={`불릿 상태 ${BULLET_LABEL[entry.status]}`}
+            accessibilityHint={`탭하면 ${BULLET_LABEL[getNextStatus(entry.status)]}(으)로 바뀝니다`}
             hitSlop={8}
             onPress={() => onCycle(entry.id)}
             style={[styles.symbolBubble, { backgroundColor: symbol.background }]}
@@ -221,7 +223,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   importantText: {
-    color: colors.coral,
+    color: colors.coralText,
   },
   noteText: {
     fontWeight: '400',
@@ -238,6 +240,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   delete: {
-    backgroundColor: colors.coral,
+    backgroundColor: colors.coralText,
   },
 });

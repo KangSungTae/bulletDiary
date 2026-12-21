@@ -10,7 +10,6 @@ import { getMonthDateKeys, type MonthKey } from '@/utils/stats-calculator';
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const WEEKEND_START = 5;
-const WEEKEND_TEXT = '#C87A5B';
 
 interface ReviewCalendarProps {
   monthKey: MonthKey;
@@ -46,7 +45,14 @@ export default function ReviewCalendar({ monthKey, days, matched, onSelect }: Re
           return (
             <Pressable
               key={key}
-              accessibilityLabel={`${Number(key.slice(8))}일 기록 보기`}
+              accessibilityLabel={[
+                `${Number(key.slice(8))}일`,
+                mood ? `기분 ${mood.label}` : null,
+                day?.photoUri ? '사진 있음' : null,
+                '기록 보기',
+              ]
+                .filter(Boolean)
+                .join(', ')}
               onPress={() => onSelect(key)}
               style={[styles.cell, dimmed && styles.dimmed]}
             >
@@ -89,7 +95,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   weekend: {
-    color: WEEKEND_TEXT,
+    color: colors.weekendText,
   },
   grid: {
     flexDirection: 'row',
